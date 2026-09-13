@@ -1,8 +1,8 @@
 # ai-context
 
-CLAUDE.md、AGENTS.md、`.github/copilot-instructions.md`——每個 AI 編碼工具都要一份設定檔，內容八成重複：這個專案怎麼 build、怎麼跑測試、有哪些慣例。改了一處，其他兩處就開始說謊。
+CLAUDE.md、AGENTS.md、GEMINI.md、`.github/copilot-instructions.md`、`.cursor/rules/`——每個 AI 編碼工具都要一份設定檔，內容八成重複：這個專案怎麼 build、怎麼跑測試、有哪些慣例。改了一處，其他幾處就開始說謊。
 
-ai-context 用一行指令解決：掃描你的專案，產生這三份檔案，內容一致。之後依賴變了就再跑一次；你自己寫的補充說明（notes 區塊）會被保留下來。
+ai-context 用一行指令解決：掃描你的專案，產生這五份檔案，內容一致。之後依賴變了就再跑一次；你自己寫的補充說明（notes 區塊）會被保留下來。
 
 ```bash
 npx github:ilovecat1005/ai-context
@@ -25,8 +25,10 @@ npx github:ilovecat1005/ai-context
 npx github:ilovecat1005/ai-context            # 產生 / 更新（預設當前目錄）
 npx github:ilovecat1005/ai-context --check    # 過期則 exit 1，適合放進 CI
 npx github:ilovecat1005/ai-context --dry      # 只印出內容
-npx github:ilovecat1005/ai-context --only=claude,agents
+npx github:ilovecat1005/ai-context --only=claude,agents,gemini,copilot,cursor
 ```
+
+產生的五個檔案：`CLAUDE.md`、`AGENTS.md`、`GEMINI.md`、`.github/copilot-instructions.md`、`.cursor/rules/ai-context.mdc`（Cursor 的檔案會自動帶 frontmatter）。
 
 ## 更新時我的筆記會不見嗎
 

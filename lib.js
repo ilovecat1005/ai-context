@@ -129,6 +129,21 @@ export function mergeWithNotes(existing, generated) {
   );
 }
 
-export const TARGETS = ["CLAUDE.md", "AGENTS.md", ".github/copilot-instructions.md"];
+export const TARGET_DEFS = [
+  { key: "claude", path: "CLAUDE.md" },
+  { key: "agents", path: "AGENTS.md" },
+  { key: "gemini", path: "GEMINI.md" },
+  { key: "copilot", path: ".github/copilot-instructions.md" },
+  { key: "cursor", path: ".cursor/rules/ai-context.mdc" },
+];
+export const TARGETS = TARGET_DEFS.map((t) => t.path);
+
+// Cursor 的 .mdc 需要 frontmatter；其他目標原樣輸出。
+export function renderFor(path, body) {
+  if (path.endsWith(".mdc")) {
+    return `---\ndescription: 專案指引（由 ai-context 產生）\nglobs: \nalwaysApply: true\n---\n\n${body}`;
+  }
+  return body;
+}
 export { MARKER_START, MARKER_END, NOTES_START, NOTES_END };
 export function fileSize(p) { return statSync(p).size; }

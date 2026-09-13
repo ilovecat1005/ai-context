@@ -1,7 +1,7 @@
 import { mkdtempSync, writeFileSync, rmSync, readFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { analyze, generate, mergeWithNotes, TARGETS } from "./lib.js";
+import { analyze, generate, mergeWithNotes, renderFor, TARGETS, TARGET_DEFS } from "./lib.js";
 
 let failures = 0;
 function check(name, cond, extra = "") {
@@ -43,8 +43,11 @@ const emptyCtx = analyze(empty);
 const emptyMd = generate(emptyCtx);
 check("empty project still generates", emptyMd.includes("尚未偵測到"));
 
-// targets 齊全
-check("three targets", TARGETS.length === 3 && TARGETS.includes(".github/copilot-instructions.md"));
+// targets 齊全（claude / agents / gemini / copilot / cursor）
+check("five targets", TARGETS.length === 5 && TARGETS.includes(".github/copilot-instructions.md") && TARGETS.includes("GEMINI.md"));
+const mdc = renderFor(".cursor/rules/ai-context.mdc", "BODY");
+check("mdc gets frontmatter", mdc.startsWith("---\n") && mdc.includes("alwaysApply: true") && mdc.includes("BODY"));
+check("md notes untouched", renderFor("CLAUDE.md", "BODY") === "BODY");
 
 rmSync(dir, { recursive: true, force: true });
 rmSync(empty, { recursive: true, force: true });
