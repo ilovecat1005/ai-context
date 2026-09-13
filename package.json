@@ -1,0 +1,10 @@
+{
+  "name": "ai-context",
+  "version": "0.1.0",
+  "description": "掃描專案，一行指令產生並同步 CLAUDE.md / AGENTS.md / copilot-instructions.md",
+  "type": "module",
+  "bin": { "ai-context": "index.js" },
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node test.mjs" },
+  "license": "MIT"
+}
