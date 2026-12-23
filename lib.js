@@ -118,15 +118,68 @@ export function generate(ctx) {
   return lines.join("\n");
 }
 
-// 重新產生時，保留使用者寫在 notes 區塊裡的內容。
+function countOccurrences(text, needle) {
+  let count = 0;
+  let index = text.indexOf(needle);
+  while (index !== -1) {
+    count += 1;
+    index = text.indexOf(needle, index + needle.length);
+  }
+  return count;
+}
+
+// 檢查一組標記是否完整。沒有標記回傳 null；標記損壞時丟出錯誤，
+// 呼叫端必須停止寫入，避免覆蓋使用者手寫的內容。
+function findMarkerPair(text, startMarker, endMarker, label) {
+  const startCount = countOccurrences(text, startMarker);
+  const endCount = countOccurrences(text, endMarker);
+  if (startCount === 0 && endCount === 0) return null;
+  if (startCount !== 1 || endCount !== 1) {
+    throw new Error(
+      `標記損壞：${label} 標記應恰好出現一組，實際開始標記 ${startCount} 個、結束標記 ${endCount} 個`,
+    );
+  }
+  const startIndex = text.indexOf(startMarker);
+  const endIndex = text.indexOf(endMarker);
+  if (endIndex < startIndex) {
+    throw new Error(`標記損壞：${label} 結束標記出現在開始標記之前`);
+  }
+  return { startIndex, endIndex };
+}
+
+// 重新產生時保留使用者手寫的內容：
+// - 已有完整的 generated 標記：只替換標記之間的內容，標記前、標記後
+//   與 notes 區塊逐字保留。
+// - 檔案存在但沒有 generated 標記：保留全文，把產生的區塊加在最後面。
+// - 標記只有一半、順序錯誤或出現兩組以上：丟出錯誤，不產生新內容。
 export function mergeWithNotes(existing, generated) {
   if (!existing) return generated;
-  const notes = existing.match(new RegExp(`${NOTES_START.replace(/[/.]/g, "\\$&")}([\\s\\S]*?)${NOTES_END.replace(/[/.]/g, "\\$&")}`));
-  if (!notes) return generated;
-  return generated.replace(
-    new RegExp(`${NOTES_START.replace(/[/.]/g, "\\$&")}[\\s\\S]*?${NOTES_END.replace(/[/.]/g, "\\$&")}`),
-    `${NOTES_START}${notes[1]}${NOTES_END}`,
-  );
+
+  const generatedPair = findMarkerPair(generated, MARKER_START, MARKER_END, "generated");
+  if (!generatedPair) throw new Error("標記損壞：產生的內容缺少 generated 標記");
+
+  const existingPair = findMarkerPair(existing, MARKER_START, MARKER_END, "generated");
+  const existingNotesPair = findMarkerPair(existing, NOTES_START, NOTES_END, "notes");
+
+  if (existingPair) {
+    const generatedInner = generated.slice(
+      generatedPair.startIndex + MARKER_START.length,
+      generatedPair.endIndex,
+    );
+    return (
+      existing.slice(0, existingPair.startIndex + MARKER_START.length) +
+      generatedInner +
+      existing.slice(existingPair.endIndex)
+    );
+  }
+
+  // 沒有 generated 標記：原文當作前綴原樣保留，產生的區塊加在最後面。
+  // 已經有 notes 區塊時只加 generated 區塊，避免出現兩組 notes 標記。
+  const appendedBlock = existingNotesPair
+    ? `${generated.slice(generatedPair.startIndex, generatedPair.endIndex + MARKER_END.length)}\n`
+    : generated.slice(generatedPair.startIndex);
+  const separator = existing.endsWith("\n\n") ? "" : existing.endsWith("\n") ? "\n" : "\n\n";
+  return existing + separator + appendedBlock;
 }
 
 export const TARGET_DEFS = [

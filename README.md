@@ -24,7 +24,7 @@ npx github:ilovecat1005/ai-context
 ```bash
 npx github:ilovecat1005/ai-context            # 產生 / 更新（預設當前目錄）
 npx github:ilovecat1005/ai-context --check    # 過期則 exit 1，適合放進 CI
-npx github:ilovecat1005/ai-context --dry      # 只印出內容
+npx github:ilovecat1005/ai-context --dry-run  # 只列出會改動的檔案與內容，不寫檔
 npx github:ilovecat1005/ai-context --only=claude,agents,gemini,copilot,cursor
 ```
 
@@ -34,9 +34,13 @@ npx github:ilovecat1005/ai-context --only=claude,agents,gemini,copilot,cursor
 
 不會。產生的內容夾在 `<!-- ai-context:generated -->` 標記之間，另外有一塊 `<!-- ai-context:notes -->` 專門給你寫偵測不到的東西（例如「測試都用 vitest，不要用 jest」）。重新產生時，標記外的內容和 notes 區塊都會原樣保留。
 
+檔案已經存在、但還沒有 generated 標記時，原文會完整保留，產生的區塊加在最後面。改動既有檔案之前，會先備份一份 `.bak`；已經有 `.bak` 時，改用帶時間的檔名，不會覆蓋舊備份。
+
+標記只有一半、順序錯誤，或出現兩組以上時，ai-context 會顯示原因並以非 0 狀態碼結束，不寫入任何檔案。先用 `--dry-run` 可以只看會改動哪些檔案與內容，確認後再正式執行（舊寫法 `--dry` 也可以用）。
+
 ## 為什麼不做成互動式精靈 / 設定檔 / 外掛系統
 
-因為問題就只是「三份檔案內容重複」。一個掃描器加上樣板就够了。等真的有需求再長出複雜度。
+因為問題就只是「三份檔案內容重複」。一個掃描器加上樣板就夠了。等真的有需求再長出複雜度。
 
 ## 授權
 
